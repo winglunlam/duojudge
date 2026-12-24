@@ -135,72 +135,15 @@ npm run check-models
 
 Tests cover quote verification incl. 繁中, routing, calibration incl. per-dimension, cache versioning, CSV/TSV/BOM/export, mock demo + mock quote boundaries, custom endpoint vs local mock upstream, blank-row/cap/rubric validation, local run history incl. key-never-stored, UI overflow guards, and the React/NestJS structure itself. Domain logic lives in `apps/api/src/domain/` as pure functions — start there for behaviour changes; API areas are `apps/api/src/modules/<area>/`; UI steps are `apps/web/src/components/`. Sample data in `sample/reviews-sample.csv` is synthetic.
 
-## Social preview
-
-`docs/duojudge-social-preview.png` (1280×640) is ready for GitHub: after pushing, upload it manually under repo **Settings → General → Social preview** (GitHub does not pick it up from the repo automatically). Numbers on it are the measured mock sample only.
-
 ## License
 
 MIT
 
 ## Changelog
 
-### v0.2.0 (supersedes v0.1.9 — React + NestJS refactor, behaviour preserved)
+### v0.2.0 (React + NestJS refactor, behaviour preserved)
 - **Frontend rewritten in React + Vite + TypeScript** (`apps/web`): component structure (TopBar, Hero, Stepper, Import/Rubric/Calibrate/Run/Review/Export steps, History, SummaryRail, CalibrationReport), hooks, typed API client, design system ported verbatim. All v0.1.9 behaviour preserved: stepper flow, evidence highlighting, keyboard queue, calibration, history, resume, custom endpoints, overflow fixes. No CDN — offline after install.
 - **Backend rewritten in NestJS** (`apps/api`, MVC): modules/controllers/services for meta, parse, estimate, judging, history, export; providers layer (OpenRouter/direct/custom/mock + versioned cache); pure domain logic isolated in `src/domain/`. Same API, same validation messages/statuses, same `{error}` shape, same history/cache files.
 - Root npm workspaces: `npm install && npm run build && npm start` unchanged as the one-command local run; `duojudge` bin declared for the future `npx duojudge`.
 - Honest costs: `node_modules` ~110–160MB (was ~52MB), startup ~0.8s, build step now builds both halves (~6s). Minor differences: oversized-body errors now reliably return the JSON error; history/cache data dir is resolved lazily (env override honoured any time before start).
 - 39 tests (38 ported + 1 structure test), fresh-cache sample still 120 in / 100 auto / 20 queue. Custom endpoint live-verified pre-refactor (v0.1.8); v0.2.0 provider layer is mock-upstream-tested, not yet re-verified against a real endpoint. Still exactly two judges; not published to npm.
-
-### v0.1.9 (supersedes v0.1.8 — local run history + button overflow fixes)
-- **Run history page**: every run is recorded locally in `~/.duojudge/history.json` (versioned, last 100 runs) — timestamp, file name, rows, rubric, judges (provider/model/host, never keys; a recursive secret-strip guards the write), calibration summary, auto/queued counts, queue decisions as you make them, cost estimate, export filename. Results are stored (per-run cap ~4MB; larger runs keep a summary and say so) so a run can be re-opened to finish its queue or re-exported. Delete one entry or clear all; storage failure warns but never fails a run.
-- **Button label overflow fixed** (spotted by Alan on v0.1.8): buttons now wrap within their container (`white-space:normal`, `max-width:100%`, `min-width:0`); queue actions are a responsive auto-fit grid instead of six nowrap flex buttons; hero/export/dropzone buttons flex-wrap; top-bar pills hide on narrow screens; cards/stats/verdicts/choices get `min-width:0` + break-word. Remaining `nowrap` is only ellipsis-truncated labels. CSS-audited (no browser in the build sandbox — not screenshot-verified).
-- Export provenance now uses the run's actual judge labels (also after re-opening from history/resume), not whatever is currently selected in the UI.
-- 4 new tests (history record/list/detail/update/delete/clear, key-never-stored, oversized-results summary-only, UI overflow guards) — 38 total. Still exactly two judges.
-
-### v0.1.8 (supersedes v0.1.7 — UI heading-clip fix, no backend/behaviour change)
-- **Sticky stepper no longer clips section headings**: step sub-labels wrapped to two lines, growing the sticky stepper past the scroll margin and clipping "5 Review the queue". Sub-labels are now single-line with ellipsis, and card scroll-margin / summary-rail offset raised 198px → 222px.
-- Backend, API, two-judge protocol and all v0.1.7 behaviour unchanged; fresh-cache sample still 120 in / 100 auto / 20 queue.
-- 1 new UI regression test (stepper clip) — 34 total.
-
-### v0.1.7 (supersedes v0.1.6 — UI redesign, no backend/behaviour change)
-- **Professional UI redesign** (Alan's feedback on v0.1.6: too simple, not market-grade): design system (CSS variables, type scale, cards), sticky 6-step workflow stepper (Import → Rubric → Calibrate → Run → Review → Export) with live state, hero with measured sample KPIs and one-click sample demo, drag-and-drop import with data preview, rubric template cards + label chips, per-judge model cards with status, cost-estimate panel, calibration progress + accuracy bars, run dashboard (auto/queued/cost stats + queue-reason bars), focused review card with evidence quotes highlighted in the source text and side-by-side verdicts, summary rail, toasts, disabled states with reasons. No external CDN/fonts — works fully offline/local. Screenshots in `docs/ui-home.png`, `docs/ui-run.png`, `docs/ui-review.png`.
-- Backend, API, two-judge protocol and all v0.1.6 behaviour unchanged; fresh-cache sample still 120 in / 100 auto / 20 queue. `package-lock.json` version field corrected (was stale at 0.1.0).
-- 2 new UI tests — 33 total.
-
-### v0.1.6 (supersedes v0.1.5)
-- **Model price drift fixed + preflight**: DeepSeek Chat price updated to $0.2574/$1.0287 per 1M (OpenRouter catalog, verified live 2026-12-23; was $0.32/$0.89). New `npm run check-models` verifies all 4 default ids/prices against the live catalog with no key, parsing expected values from `src/server.ts` so it cannot drift from the code. Social preview asset added at `docs/duojudge-social-preview.png` (GitHub Settings upload is still manual).
-- **Calibration covers every dimension**: you now label all rubric dimensions for the 20 sampled rows, and the report breaks accuracy/agreement down per dimension. Only labelled dimensions count.
-- **First-run friction audit**: blank-text rows queue as `insufficient_information` without spending model calls (all-blank text column is a clear error); invalid/empty spend cap and malformed rubric are clear 400s instead of silently disabling the cap or 500ing; empty files, duplicate/BOM headers, TSV, and multi-sheet workbooks (first sheet + warning) handled; >15MB UI / >25MB request limits with clear messages; queue Accept A/B disabled (and keyboard-guarded) when that model returned nothing; run button guards double-clicks and shows elapsed time; unfinished queue actually resumes after reload (previously stored but never restored); loading new data or changing template clears stale calibration/results; CSV export carries a UTF-8 BOM so Excel opens 繁中 correctly; estimate no longer uploads every row text; batches run 3-in-flight; prompt states row text is data, not instructions.
-- 7 new tests — 31 total. Still exactly two judges; still not live-tested with a real key/custom endpoint.
-
-### v0.1.5 (supersedes v0.1.4 — cosmetic only, no behaviour change)
-- CLI banner printed a hardcoded "v0.1.3" in the v0.1.4 package; it now reads the version from `package.json` so it cannot drift again. If you already downloaded v0.1.4, it works identically — only the startup line was wrong.
-- `LICENSE` now carries the full MIT text (it previously had only the header).
-- 1 new test (banner version source + full license text) — 24 total.
-
-### v0.1.4 (supersedes v0.1.3)
-- **Mock evidence quotes are clean clause spans** (word/clause-boundary aligned, EN + 繁中), not raw ±6-character slices — no more fragments like “ttery poor, too” in the queue. Quotes remain verbatim substrings and still pass evidence verification.
-- **Cache versioning**: cache file is now `~/.duojudge/cache-v2.json` and every cache key embeds the cache version, so upgrades never read stale entries from an older build (stale cache previously polluted a sample run's numbers across versions). The old unversioned `cache.json` is ignored; first run after upgrading re-judges.
-- **Headline honesty**: UI/README no longer claim the illustrative “500 reviews in. 47 decisions”. They quote the measured bundled-sample mock run instead: 120 in, 100 auto-labelled, 20 decisions (12 disagree + 8 low-confidence, fresh cache). Demo GIF added to the top of this README, generated from that run.
-- 2 new tests (mock quote boundaries across the full sample; cache-key version isolation) — 23 total.
-
-### v0.1.3 (supersedes v0.1.2)
-- **Custom OpenAI-compatible endpoint support**, per judge independently (Advanced): base URL + free-text model name + optional API key — company gateways, Ollama (`http://localhost:11434/v1`), LM Studio, vLLM, Together/Groq-style APIs. No OpenRouter required; mix custom with OpenRouter/direct/mock freely.
-- Base URL normalisation (trailing slash and pasted `/chat/completions` suffix handled; bare `localhost:…` accepted; non-http(s), embedded credentials and query strings rejected).
-- Custom pricing unknown by default: estimate shows “unknown (custom endpoint)” and the spend cap is advisory with a clear warning; optional input/output prices per 1M tokens re-enable hard-cap enforcement.
-- Same-model block and cache keys now include provider/endpoint + model (same model name on two endpoints = two judges, no shared cache). First run after upgrading re-judges (cache key changed).
-- Endpoint errors surface clearly (unreachable / 401 / 404 with hints, 300s timeout) instead of silent `model_error` rows.
-- Export provenance labels custom judges as `custom:<model>@<host>`.
-- 8 new tests against a local mock OpenAI-compatible server (21 total). Not live-tested against a real custom endpoint yet.
-
-### v0.1.2 (supersedes v0.1.1 for real-key runs)
-- Model list verified against OpenRouter's live `/models` catalog on 2026-12-18: `google/gemini-2.5-flash` no longer exists there (a first real-key run picking it would have failed), replaced with `google/gemini-3.1-flash-lite` ($0.25/$1.50 per 1M). DeepSeek Chat pricing corrected to $0.32/$0.89. The other two ids (`openai/gpt-5-mini`, `anthropic/claude-haiku-4.5`) verified present with unchanged pricing.
-
-### v0.1.1 (supersedes v0.1.0 — do not use v0.1.0 for a real-key run)
-- Calibration honesty: only the dimension you actually labelled counts; v0.1.0 invented human labels for other dimensions.
-- Invented/out-of-rubric model labels are queued as `invalid_label`, never auto-agreed.
-- Direct provider keys now send provider-native model ids (e.g. Anthropic `claude-haiku-4-5`, not the OpenRouter-namespaced id).
-- Missing key is a clear pre-run error; provider failures surface with the first error instead of a silent all-`model_error` queue.
-- Repair retry re-sends only missing rows, not the whole batch (spend-cap hygiene).
-- "Neither" in the queue lets you pick a label for every dimension.
