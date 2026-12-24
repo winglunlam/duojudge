@@ -1,0 +1,32 @@
+{
+  "name": "duojudge",
+  "version": "0.2.0",
+  "description": "Two models label. You only judge the disagreements.",
+  "license": "MIT",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "bin": {
+    "duojudge": "apps/api/dist/main.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "npm run build --workspace=@duojudge/api && npm run build --workspace=@duojudge/web",
+    "start": "node apps/api/dist/main.js",
+    "dev:api": "npm run build --workspace=@duojudge/api && node apps/api/dist/main.js",
+    "dev:web": "npm run dev --workspace=@duojudge/web",
+    "test": "npm run build && node --test test/*.test.js",
+    "check-models": "node scripts/check-models.mjs"
+  },
+  "keywords": [
+    "llm",
+    "labelling",
+    "spreadsheet",
+    "human-in-the-loop",
+    "byo-key"
+  ]
+}
