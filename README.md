@@ -138,12 +138,3 @@ Tests cover quote verification incl. 繁中, routing, calibration incl. per-dime
 ## License
 
 MIT
-
-## Changelog
-
-### v0.2.0 (React + NestJS refactor, behaviour preserved)
-- **Frontend rewritten in React + Vite + TypeScript** (`apps/web`): component structure (TopBar, Hero, Stepper, Import/Rubric/Calibrate/Run/Review/Export steps, History, SummaryRail, CalibrationReport), hooks, typed API client, design system ported verbatim. All v0.1.9 behaviour preserved: stepper flow, evidence highlighting, keyboard queue, calibration, history, resume, custom endpoints, overflow fixes. No CDN — offline after install.
-- **Backend rewritten in NestJS** (`apps/api`, MVC): modules/controllers/services for meta, parse, estimate, judging, history, export; providers layer (OpenRouter/direct/custom/mock + versioned cache); pure domain logic isolated in `src/domain/`. Same API, same validation messages/statuses, same `{error}` shape, same history/cache files.
-- Root npm workspaces: `npm install && npm run build && npm start` unchanged as the one-command local run; `duojudge` bin declared for the future `npx duojudge`.
-- Honest costs: `node_modules` ~110–160MB (was ~52MB), startup ~0.8s, build step now builds both halves (~6s). Minor differences: oversized-body errors now reliably return the JSON error; history/cache data dir is resolved lazily (env override honoured any time before start).
-- 39 tests (38 ported + 1 structure test), fresh-cache sample still 120 in / 100 auto / 20 queue. Custom endpoint live-verified pre-refactor (v0.1.8); v0.2.0 provider layer is mock-upstream-tested, not yet re-verified against a real endpoint. Still exactly two judges; not published to npm.
