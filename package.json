@@ -3,7 +3,14 @@
   "version": "0.2.0",
   "description": "Two models label. You only judge the disagreements.",
   "license": "MIT",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/winglunlam/duojudge.git"
+  },
+  "homepage": "https://github.com/winglunlam/duojudge#readme",
+  "bugs": {
+    "url": "https://github.com/winglunlam/duojudge/issues"
+  },
   "workspaces": [
     "apps/api",
     "apps/web"
@@ -11,8 +18,23 @@
   "bin": {
     "duojudge": "apps/api/dist/main.js"
   },
+  "files": [
+    "apps/api/dist",
+    "apps/web/dist",
+    "sample",
+    "README.md",
+    "LICENSE"
+  ],
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "xlsx": "^0.18.5"
   },
   "scripts": {
     "build": "npm run build --workspace=@duojudge/api && npm run build --workspace=@duojudge/web",
@@ -20,7 +42,8 @@
     "dev:api": "npm run build --workspace=@duojudge/api && node apps/api/dist/main.js",
     "dev:web": "npm run dev --workspace=@duojudge/web",
     "test": "npm run build && node --test test/*.test.js",
-    "check-models": "node scripts/check-models.mjs"
+    "check-models": "node scripts/check-models.mjs",
+    "prepublishOnly": "npm run test"
   },
   "keywords": [
     "llm",
